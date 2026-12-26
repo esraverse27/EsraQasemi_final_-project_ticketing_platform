@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سامانه بلیت‌فروشی تئاتر و کنسرت</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'ui/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🎭</span>
+      <div>
+        <h1>سامانه بلیت‌فروشی</h1>
+        <small>تئاتر و کنسرت · رابط وب ساده</small>
+      </div>
+    </div>
+    <div class="user-area" id="userArea">
+      <span id="userLabel" class="muted"> مهمان </span>
+      <button id="logoutBtn" class="btn btn-ghost hidden" type="button">خروج</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <main class="container">
+    <!-- Auth -->
+    <section id="authSection" class="card auth-card">
+      <h2>ورود یا ثبت‌نام</h2>
+      <p class="muted">برای رزرو و خرید بلیت وارد شوید. برای دمو می‌توانید از یکی از حساب‌های آماده استفاده کنید.</p>
+      <div class="demo-accounts">
+        <button type="button" class="chip" data-email="customer@example.com">مشتری</button>
+        <button type="button" class="chip" data-email="owner@example.com">برگزارکننده</button>
+        <button type="button" class="chip" data-email="boxoffice@example.com">باکس‌آفیس</button>
+        <button type="button" class="chip" data-email="admin@example.com">مدیر پلتفرم</button>
+      </div>
+      <form id="authForm" class="grid">
+        <label>ایمیل<input type="email" id="email" required autocomplete="username" value="customer@example.com"></label>
+        <label>گذرواژه<input type="password" id="password" required autocomplete="current-password" value="DemoPass!123"></label>
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="loginBtn">ورود</button>
+          <button type="button" class="btn" id="registerBtn">ثبت‌نام</button>
+        </div>
+      </form>
+      <small class="muted">گذرواژه همه حساب‌های دمو: <code>DemoPass!123</code></small>
+    </section>
+
+    <!-- Tabs -->
+    <nav id="tabs" class="tabs hidden">
+      <button class="tab active" data-tab="events">رویدادها</button>
+      <button class="tab" data-tab="orders">رزروها و سفارش‌ها</button>
+      <button class="tab" data-tab="tickets">بلیت‌ها و گیت</button>
+      <button class="tab" data-tab="notifications">اعلان‌ها</button>
+      <button class="tab" data-tab="overview">نمای کلی</button>
+    </nav>
+
+    <!-- Events -->
+    <section id="tab-events" class="tab-panel">
+      <div class="card">
+        <div class="row between">
+          <h2>رویدادها</h2>
+          <button class="btn btn-ghost" id="refreshEvents" type="button">به‌روزرسانی</button>
+        </div>
+        <div id="eventsList" class="list"></div>
+      </div>
+      <div id="sessionPanel" class="card hidden">
+        <div class="row between">
+          <h2 id="sessionTitle">جلسه</h2>
+          <button class="btn btn-ghost" id="closeSession" type="button">بستن</button>
+        </div>
+        <p id="sessionMeta" class="muted"></p>
+        <div id="ticketTypes" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Orders -->
+    <section id="tab-orders" class="tab-panel hidden">
+      <div class="card">
+        <div class="row between">
+          <h2>رزروهای من</h2>
+          <button class="btn btn-ghost" id="refreshOrders" type="button">به‌روزرسانی</button>
+        </div>
+        <div id="reservationsList" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>سفارش‌ها و پرداخت</h2>
+        <div id="ordersList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Tickets -->
+    <section id="tab-tickets" class="tab-panel hidden">
+      <div class="card">
+        <div class="row between">
+          <h2>بلیت‌ها</h2>
+          <button class="btn btn-ghost" id="refreshTickets" type="button">به‌روزرسانی</button>
+        </div>
+        <div id="ticketsList" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>اعتبارسنجی و چک‌این گیت</h2>
+        <p class="muted">فقط کارکنان مجاز باکس‌آفیس / گیت می‌توانند از این بخش استفاده کنند.</p>
+        <div class="grid">
+          <label>توکن QR بلیت<input type="text" id="qrToken" placeholder="qr_token را وارد کنید"></label>
+          <div class="row">
+            <button class="btn" id="validateBtn" type="button">بررسی بلیت</button>
+            <button class="btn btn-primary" id="checkinBtn" type="button">چک‌این</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notifications -->
+    <section id="tab-notifications" class="tab-panel hidden">
+      <div class="card">
+        <div class="row between">
+          <h2>اعلان‌ها</h2>
+          <button class="btn btn-ghost" id="refreshNotifications" type="button">به‌روزرسانی</button>
+        </div>
+        <div id="notificationsList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section id="tab-overview" class="tab-panel hidden">
+      <div class="card">
+        <h2>نمای کلی پلتفرم</h2>
+        <div id="overview" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{% static 'ui/app.js' %}"></script>
+</body>
+</html>
